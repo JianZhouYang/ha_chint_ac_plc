@@ -1,0 +1,2 @@
+# ha_chint_ac_plc
+Homeassistant交流PLC集成
