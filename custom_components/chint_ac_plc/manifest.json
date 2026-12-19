@@ -1,8 +1,8 @@
 {
   "domain": "chint_ac_plc",
   "name": "CHINT AC PLC",
-  "config_flow": true,
   "codeowners": ["@JianZhouYang"],
+  "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/JianZhouYang/ha_chint_ac_plc",
   "integration_type": "hub",
