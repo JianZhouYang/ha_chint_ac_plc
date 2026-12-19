@@ -1,0 +1,54 @@
+{
+  "config": {
+    "flow_title":"创建CHINT AC PLC",
+    "step": {
+      "user": {
+        "data": {
+          "sname": "名称",
+          "ip": "服务IP",
+          "port": "服务端口",
+          "bus_id": "子网ID",
+          "connection_type":"通信方式",
+          "serial_port":"串口端口",
+          "check_digit":"校验位",
+          "data_bit":"数据位",
+          "stop_bit":"停止位",
+          "baud_rate":"波特率",
+          "poll_enabled":"开启定时轮询设备状态",
+          "poll_interval":"定时轮询间隔(秒)"
+        },
+        "description": "创建CHINT AC PLC",
+        "title":"CHINT AC PLC"
+      }
+    },
+    "error": {
+      "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
+      "invalid_auth": "[%key:common::config_flow::error::invalid_auth%]",
+      "unknown": "[%key:common::config_flow::error::unknown%]"
+    },
+    "abort": {
+      "already_configured": "[%key:common::config_flow::abort::already_configured_device%]"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "sname": "名称",
+          "ip": "服务IP",
+          "port": "服务端口",
+          "bus_id": "子网ID",
+          "connection_type":"通信方式",
+          "serial_port":"串口端口",
+          "check_digit":"校验位",
+          "data_bit":"数据位",
+          "stop_bit":"停止位",
+          "baud_rate":"波特率",
+          "poll_enabled":"开启定时轮询设备状态",
+          "poll_interval":"定时轮询间隔(秒)"
+        },
+        "description": "Additional Honeywell config options. Temperatures are set in Fahrenheit."
+      }
+    }
+  }
+}

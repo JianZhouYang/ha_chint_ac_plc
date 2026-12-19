@@ -1,0 +1,14 @@
+{
+  "domain": "chint_ac_plc",
+  "name": "CHINT AC PLC",
+  "config_flow": true,
+  "codeowners": ["@JianZhouYang"],
+  "dependencies": [],
+  "documentation": "https://github.com/JianZhouYang/ha_chint_ac_plc",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/JianZhouYang/ha_chint_ac_plc/issues",
+  "requirements": ["serialx==1.15.1"],
+  "version": "1.0.0"
+}
+
