@@ -100,7 +100,7 @@ class ChintMicrowaveSensorEntiry(SensorEntity):
             "identifiers": {
                 (DOMAIN, self.__device.uuid)
             },  # 必须与注册设备时的设备信息中的identifiers一致,才能与对应设备绑定
-            "name": f"[{self.__device.addr}]_{self.__device.modeName}",
+            "name": f"[{self.__device.addr}]_{self.__device.modeName}_{self.__device.uuid}",
             "model": self.__device.modeName,
             "manufacturer": self.__device.manufacturer,
             "serial_number": self.__device.uuid,
@@ -161,7 +161,7 @@ class ChintInfraredSensorEntiry(SensorEntity):
             "identifiers": {
                 (DOMAIN, self.__device.uuid)
             },  # 必须与注册设备时的设备信息中的identifiers一致,才能与对应设备绑定
-            "name": f"[{self.__device.addr}]_{self.__device.modeName}",
+            "name": f"[{self.__device.addr}]_{self.__device.modeName}_{self.__device.uuid}",
             "model": self.__device.modeName,
             "manufacturer": self.__device.manufacturer,
             "serial_number": self.__device.uuid,
@@ -223,7 +223,7 @@ class ChintIlluminanceSensorEntiry(SensorEntity):
             "identifiers": {
                 (DOMAIN, self.__device.uuid)
             },  # 必须与注册设备时的设备信息中的identifiers一致,才能与对应设备绑定
-            "name": f"[{self.__device.addr}]_{self.__device.modeName}",
+            "name": f"[{self.__device.addr}]_{self.__device.modeName}_{self.__device.uuid}",
             "model": self.__device.modeName,
             "manufacturer": self.__device.manufacturer,
             "serial_number": self.__device.uuid,

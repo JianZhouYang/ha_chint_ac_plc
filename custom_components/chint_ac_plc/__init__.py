@@ -534,6 +534,7 @@ def delete_all_device_and_entity(
         #             entity_reg.async_remove(entity_entry.entity_id)
         #     # 删除设备
         #     device_registry.async_remove_device(device_entry.id)
+        print("delete_all_device_and_entity----->")
         entity_reg.async_clear_config_entry(config_entry_id)
         device_registry.async_clear_config_entry(config_entry_id)
 
@@ -661,7 +662,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     device_registry = dr.async_get(hass)
 
     if not htBusManager.is_init:
-        # _LOGGER.info("HTBusManager--->init")
+        _LOGGER.info("HTBusManager--->init")
 
         _process_system_stop(hass, entry)
 
@@ -679,7 +680,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
         main_run()
     else:
-        # _LOGGER.info("HTBusManager--->has init")
+        _LOGGER.info("HTBusManager--->has init")
         # 清除所有已经注册了的设备(集成第一次运行时不清除，要不已添加的自动化会失效)
         delete_all_device_and_entity(hass, device_registry, entry.entry_id)
 
@@ -756,7 +757,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
             identifiers={
                 (DOMAIN, dev_info.uuid)
             },  # 关键:唯一标识,实体通过identifiers与设备绑定
-            name=f"[{dev_info.addr}]_{ChintDeviceType.get_type_name(dev_info.type)}",
+            name=f"[{dev_info.addr}]_{ChintDeviceType.get_type_name(dev_info.type)}_{dev_info.uuid}",
             model=dev_info.modeName,
             manufacturer=dev_info.manufacturer,
             serial_number=dev_info.uuid,
