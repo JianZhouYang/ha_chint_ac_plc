@@ -74,6 +74,7 @@ class HTBusDevice:
         remark: str = "",
         manufacturer="CHINT",
         panel_key_count: int = 1,
+        netid: int = 0,
     ) -> None:
         """."""
         self.__uuid = uuid
@@ -88,7 +89,7 @@ class HTBusDevice:
         self.__panel_key_count = panel_key_count
         self.__entity_id = ""
         self.__callback = None
-        self._bus_id = 0
+        self._bus_id = netid
 
     @property
     def uuid(self) -> str:
@@ -160,7 +161,8 @@ class HTBusDevice:
 
     def set_callback(self, bus_id: int, entity_id: str, callback):
         """设置发送数据callback."""
-        self._bus_id = bus_id
+        if self._bus_id == 0:
+            self._bus_id = bus_id
         self.__entity_id = entity_id
         self.__callback = callback
 
@@ -379,6 +381,7 @@ def jsonstr_to_htbus_devices(jsonStr: str) -> list[HTBusDevice]:
             model = obj.get("model", 0)
             device_type = model >> 8
             version = obj.get("ver", "")
+            netid = obj.get("netid", 0)
             match device_type:
                 case ChintDeviceType.DIMMING_DRIVER:
                     device_cls = LightGroupDevice if model == 0x0100 else LightDevice
@@ -388,6 +391,7 @@ def jsonstr_to_htbus_devices(jsonStr: str) -> list[HTBusDevice]:
                         model,
                         device_type,
                         version,
+                        netid=netid,
                     )
                 case ChintDeviceType.SWITCH_PANEL:
                     device = HTBusPanel(
@@ -396,6 +400,7 @@ def jsonstr_to_htbus_devices(jsonStr: str) -> list[HTBusDevice]:
                         model,
                         device_type,
                         version,
+                        netid=netid,
                     )
                 case ChintDeviceType.RELAY_MODULE:
                     device = HTBusRelay(
@@ -404,6 +409,7 @@ def jsonstr_to_htbus_devices(jsonStr: str) -> list[HTBusDevice]:
                         model,
                         device_type,
                         version,
+                        netid=netid,
                     )
                 case ChintDeviceType.HUMAN_SENSOR:
                     device = ChintSensor(
@@ -412,6 +418,7 @@ def jsonstr_to_htbus_devices(jsonStr: str) -> list[HTBusDevice]:
                         model,
                         device_type,
                         version,
+                        netid=netid,
                     )
                 case _:
                     device = HTBusDevice(
@@ -420,6 +427,7 @@ def jsonstr_to_htbus_devices(jsonStr: str) -> list[HTBusDevice]:
                         model,
                         device_type,
                         version,
+                        netid=netid,
                     )
 
             deviceList.append(device)
@@ -438,6 +446,7 @@ def htbus_devices_to_jsonstr(devices: list[HTBusDevice]) -> str:
             "addr": device.addr,
             "model": device.model,
             "ver": device.version,
+            "netid": device.bus_id,
         }
         data_lists.append(data)
 

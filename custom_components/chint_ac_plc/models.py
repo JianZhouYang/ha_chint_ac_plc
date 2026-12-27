@@ -22,6 +22,10 @@ PC_MESSAGE_TYPE_ADD_DEVICE = 1
 PC_MESSAGE_TYPE_CLEAR_DEVICE = 2
 # 获取网关信息
 PC_MESSAGE_TYPE_GET_GATE_INFO = 3
+# 获取条目设备列表
+PC_MESSAGE_TYPE_GET_DEVICES = 4
+# 删除条目设备
+PC_MESSAGE_TYPE_DELETE_DEVICES = 5
 
 
 class PCMessage:
@@ -119,6 +123,37 @@ class PCAddDevicesMessage:
             buf = data[26:]
             jsonStr = buf.decode("utf-8")
         return PCAddDevicesMessage(entryId, jsonStr)
+
+
+class PCGetDevicesMessage:
+    """."""
+
+    def __init__(self, entry_id: str) -> None:
+        self.config_entry_id = entry_id
+
+    @staticmethod
+    def parse(data: bytes):
+        """."""
+        entryId = data[0:26].decode("utf-8")
+        return PCGetDevicesMessage(entryId)
+
+
+class PCDeleteDevicesMessage:
+    """."""
+
+    def __init__(self, entry_id: str, jsonStr: str) -> None:
+        self.config_entry_id = entry_id
+        self.jsonStr = jsonStr
+
+    @staticmethod
+    def parse(data: bytes):
+        """."""
+        entryId = data[0:26].decode("utf-8")
+
+        jsonStr = ""
+        if len(data) > 26:
+            jsonStr = data[26:].decode("utf-8")
+        return PCDeleteDevicesMessage(entryId, jsonStr)
 
 
 def create_def_pc_reply_message_data(cmd: int, seq: int, result: int) -> bytes:

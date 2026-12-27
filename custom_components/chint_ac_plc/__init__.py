@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 
@@ -116,6 +117,35 @@ def __save_device_data_from_pc_client(jsonStr: str, htbusEntity: HTBusEntity) ->
     return 1
 
 
+def __get_devices_json_from_pc_client(htbusEntity: HTBusEntity) -> str:
+    """获取条目设备列表的JSON字串."""
+    deviceJsonStr = read_device_data_from_file(htbusEntity.file)
+    return deviceJsonStr if deviceJsonStr else "[]"
+
+
+def __delete_devices_from_pc_client(jsonStr: str, htbusEntity: HTBusEntity) -> int:
+    """根据UUID删除条目设备."""
+    try:
+        uuids = json.loads(jsonStr)
+        if not isinstance(uuids, list) or not all(
+            isinstance(uuid, str) for uuid in uuids
+        ):
+            return 0
+
+        deviceJsonStr = read_device_data_from_file(htbusEntity.file)
+        devices = jsonstr_to_htbus_devices(deviceJsonStr) if deviceJsonStr else []
+        uuid_set = set(uuids)
+        remaining = [device for device in devices if device.uuid not in uuid_set]
+
+        with open(htbusEntity.file, "w", encoding="utf-8") as file:
+            file.write(htbus_devices_to_jsonstr(remaining))
+            file.flush()
+    except Exception as e:
+        _LOGGER.error("Delete Devices Fail. Error:%s", str(e))
+        return 0
+    return 1
+
+
 def receive_data_from_pc_tcp_client_thread(clientId: str, data: bytes):
     """接收PC客户端数据Callback,运行在子线程中."""
     _LOGGER.info("收到来自%s的数据：%d", clientId, len(data))
@@ -219,6 +249,42 @@ def receive_data_from_pc_tcp_client_thread(clientId: str, data: bytes):
                 _LOGGER.info("已向 %s 发送回复", clientId)
             except Exception as e:
                 _LOGGER.warning("Tcp Send Get Gate Info Error:%s", f"{e}")
+        elif cmd == PC_MESSAGE_TYPE_GET_DEVICES:
+            get_msg = PCGetDevicesMessage.parse(msg.data)
+            htbus_entity = htBusManager.get_htbus_entity(get_msg.config_entry_id)
+            devices_json = "[]"
+            if htbus_entity is not None:
+                try:
+                    devices_json = __get_devices_json_from_pc_client(htbus_entity)
+                except Exception as e:
+                    _LOGGER.warning("Get Devices Fail. Error:%s", str(e))
+
+            buf = create_pc_reply_message_data(
+                PC_MESSAGE_TYPE_GET_DEVICES,
+                msg.seq,
+                devices_json.encode("utf-8"),
+            )
+            tcpServer.send(clientId, buf)
+        elif cmd == PC_MESSAGE_TYPE_DELETE_DEVICES:
+            delete_msg = PCDeleteDevicesMessage.parse(msg.data)
+            htbus_entity = htBusManager.get_htbus_entity(delete_msg.config_entry_id)
+            result = 0
+            if htbus_entity is not None:
+                result = __delete_devices_from_pc_client(
+                    delete_msg.jsonStr, htbus_entity
+                )
+                if result == 1:
+                    htBusManager.hass.bus.fire(
+                        REFRESH_DEVICE_REGISTER_ACTION_EVENT,
+                        {EVENT_CONFIG_ENTRY_ID_KEY: htbus_entity.entry_id},
+                    )
+
+            buf = create_def_pc_reply_message_data(
+                PC_MESSAGE_TYPE_DELETE_DEVICES,
+                msg.seq,
+                result,
+            )
+            tcpServer.send(clientId, buf)
         else:
             _LOGGER.warning("Cmd %d is undefined", cmd)
 
