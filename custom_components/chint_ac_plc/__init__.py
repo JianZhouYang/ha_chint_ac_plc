@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import json
 import logging
 import os
@@ -541,9 +542,6 @@ def main_stop():
 def main_run():
     """集成开始运行时，初始化相关服务."""
     _LOGGER.info("Chint Bus Main Run")
-    # 创建设备数据保存目录
-    saveDir = htBusManager.hass.config.path(DEVICE_DATA_SAVE_DIR)
-    os.makedirs(saveDir, exist_ok=True)
 
     global multicast
     multicast = MulticastReceiver(
@@ -743,6 +741,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
             HA_DEVICE_ENTRYS_KEY: {},
         }
 
+        # 创建设备数据保存目录
+        save_dir = hass.config.path(DEVICE_DATA_SAVE_DIR)
+        await hass.async_add_executor_job(
+            functools.partial(os.makedirs, save_dir, exist_ok=True)
+        )
         main_run()
     else:
         # _LOGGER.info("HTBusManager--->has init")
